@@ -1,0 +1,2 @@
+DELETE FROM rotation_state WHERE id = 'nhom_6_nguoi_v2';
+https://console.neon.tech/app/projects/orange-surf-65764258/branches/br-lingering-thunder-adosr6tn/sql-editor?database=neondb

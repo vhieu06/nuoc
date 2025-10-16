@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>💧 Xoay vòng trả tiền nước - Nhóm Hiếu</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #162447, #0f172a 70%);
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .container {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px;
+      padding: 28px 20px;
+      width: 90%;
+      max-width: 480px;
+      text-align: center;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+      backdrop-filter: blur(10px);
+    }
+    h1 { font-size: 26px; color: #4fc3f7; margin-bottom: 10px; }
+    .status { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 10px; }
+    .card {
+      flex: 1; min-width: 160px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 14px; transition: .3s;
+    }
+    .card:hover { background: rgba(255,255,255,0.12); }
+    .current { color: #00e676; font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .next { color: #fbc02d; font-size: 20px; font-weight: 600; margin-top: 4px; }
+    button.primary {
+      background: linear-gradient(90deg, #00c853, #1b9aaa);
+      color: #fff; border: none;
+      font-size: 16px; font-weight: 600;
+      padding: 12px 20px; border-radius: 10px;
+      margin-top: 25px; cursor: pointer; transition: .2s;
+    }
+    button.primary:hover { transform: scale(1.05); box-shadow: 0 0 15px rgba(0,200,83,0.6); }
+    ol { list-style: none; padding: 0; margin: 15px 0; text-align: left; }
+    ol li {
+      background: rgba(255,255,255,0.07);
+      padding: 10px 12px; margin-bottom: 6px;
+      border-radius: 8px; border-left: 4px solid #4fc3f7;
+      transition: .3s;
+    }
+    ol li:first-child { border-left-color: #00e676; background: rgba(0,255,100,0.08); font-weight: 600; }
+    footer { margin-top: 20px; font-size: 12px; color: #90a4ae; }
+    @media (max-width:480px){ button.primary{width:100%;} }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>💧 Xoay vòng trả tiền nước</h1>
+    <section class="status">
+      <div class="card"><div>Đang đến lượt:</div><div id="current" class="current">Hiếu</div></div>
+      <div class="card"><div>Tiếp theo:</div><div id="next" class="next">Huy</div></div>
+    </section>
+    <button id="btnDone" class="primary">✅ Hoàn thành</button>
+    <h2>Thứ tự xoay vòng</h2>
+    <ol id="orderedList" class="ordered">
+      <li>Tân </li><li>Thành</li><li>Hiệp</li><li>Dương</li><li>Huy</li><li>Hiếu</li>
+    </ol>
+    <footer>Nhóm: Hiếu • Huy • Tân • Thành • Dương • Hiệp</footer>
+    <h2>Lịch sử hoàn thành</h2>
+<ul id="historyList" style="list-style:none; padding:0; text-align:left;"></ul>
+
+  </main>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const elCurrent = document.getElementById('current');
+    const elNext = document.getElementById('next');
+    const elList = document.getElementById('orderedList');
+    document.getElementById('btnDone').onclick = ()=>socket.emit('advance');
+    socket.on('state', ({ordered,current,next})=>{
+      elCurrent.textContent=current; elNext.textContent=next;
+      elList.innerHTML=''; ordered.forEach((n,i)=>{
+        const li=document.createElement('li'); li.textContent=i===0?`${n} `:n; elList.appendChild(li);
+      });
+    });
+    socket.on('state', ({ ordered, current, next, history }) => {
+  elCurrent.textContent = current;
+  elNext.textContent = next;
+
+  elList.innerHTML = '';
+  ordered.forEach((n, i) => {
+    const li = document.createElement('li');
+    li.textContent = i === 0 ? `${n} ` : n;
+    elList.appendChild(li);
+  });
+
+  // Hiển thị lịch sử
+  const historyList = document.getElementById('historyList');
+  historyList.innerHTML = '';
+  if (history && history.length > 0) {
+    history.forEach(item => {
+      const li = document.createElement('li');
+      li.textContent = `✅ ${item.name} - ${item.time}`;
+      historyList.appendChild(li);
+    });
+  } else {
+    historyList.innerHTML = '<li>Chưa có ai hoàn thành.</li>';
+  }
+});
+
+  </script>
+
+</body>
+</html>
